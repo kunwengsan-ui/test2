@@ -1,0 +1,1565 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>秦漢風雲：歷史人物與事件配對消消樂</title>
+    <style>
+        /* ==========================================================================
+           1. 視覺系統與古風配色變數 (漢代漆器、青銅金、宣紙底色)
+           ========================================================================== */
+        :root {
+            --bg-parchment: #f5efe0;       /* 宣紙底色 */
+            --bg-parchment-dark: #e8dec5;  /* 深宣紙/竹簡紋理色 */
+            --lacquer-red: #8b1e1e;        /* 漢代漆器深紅 */
+            --lacquer-red-dark: #5e1111;   /* 暗紅邊框/陰影 */
+            --ink-black: #231f20;          /* 墨黑主文字 */
+            --ink-gray: #57504d;           /* 淡墨輔助文字 */
+            --bronze-gold: #c59b27;        /* 青銅鎏金 */
+            --bronze-gold-light: #e6c665;  /* 亮金高光 */
+            --jade-green: #2d6a4f;         /* 漢玉青綠 (人物標記/成功提示) */
+            --cobalt-blue: #1d4e89;        /* 靛青藍 (事件標記) */
+            --card-person-bg: #fffcf5;     /* 人物卡底色 */
+            --card-event-bg: #f4f7f9;      /* 事件卡底色 */
+            --shadow-soft: 0 4px 12px rgba(35, 31, 32, 0.12);
+            --shadow-hover: 0 8px 18px rgba(139, 30, 30, 0.22);
+            --radius-md: 12px;
+            --radius-lg: 16px;
+        }
+
+        * {
+            box-sizing: border-box;
+            margin: 0;
+            padding: 0;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            font-family: "Noto Serif TC", "Songti TC", "PMingLiU", "Microsoft JhengHei", serif;
+            background-color: var(--bg-parchment);
+            background-image: 
+                radial-gradient(rgba(197, 155, 39, 0.12) 1px, transparent 1px),
+                linear-gradient(to bottom, rgba(245, 239, 224, 0.92), rgba(232, 222, 197, 0.95));
+            background-size: 24px 24px, 100% 100%;
+            color: var(--ink-black);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            padding: 16px;
+            line-height: 1.5;
+        }
+
+        /* ==========================================================================
+           2. 頂部標題與控制欄
+           ========================================================================== */
+        .app-container {
+            width: 100%;
+            max-width: 1040px;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        header {
+            background: linear-gradient(135deg, var(--lacquer-red) 0%, var(--lacquer-red-dark) 100%);
+            color: #fff8eb;
+            padding: 18px 24px;
+            border-radius: var(--radius-lg);
+            border: 2px solid var(--bronze-gold);
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+            position: relative;
+            overflow: hidden;
+        }
+
+        /* 漢代雲紋裝飾框線 */
+        header::after {
+            content: "";
+            position: absolute;
+            inset: 4px;
+            border: 1px solid rgba(230, 198, 101, 0.35);
+            border-radius: 11px;
+            pointer-events: none;
+        }
+
+        .title-group h1 {
+            font-size: clamp(1.3rem, 3vw, 1.85rem);
+            letter-spacing: 2px;
+            color: var(--bronze-gold-light);
+            text-shadow: 1px 2px 4px rgba(0, 0, 0, 0.45);
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .title-badge {
+            font-size: 0.78rem;
+            background: rgba(230, 198, 101, 0.2);
+            border: 1px solid var(--bronze-gold-light);
+            color: #fff8eb;
+            padding: 2px 10px;
+            border-radius: 20px;
+            font-weight: normal;
+            letter-spacing: 1px;
+        }
+
+        .title-group p {
+            font-size: 0.9rem;
+            color: #f2e6cf;
+            margin-top: 4px;
+            font-family: "Microsoft JhengHei", sans-serif;
+        }
+
+        .header-actions {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 10px;
+            z-index: 1;
+        }
+
+        /* 古風按鈕樣式 */
+        .btn {
+            font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+            font-weight: 600;
+            font-size: 0.92rem;
+            padding: 9px 16px;
+            border-radius: 10px;
+            border: 1.5px solid transparent;
+            cursor: pointer;
+            transition: all 0.2s ease;
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            box-shadow: 0 2px 6px rgba(0, 0, 0, 0.15);
+            user-select: none;
+        }
+
+        .btn:active {
+            transform: scale(0.97);
+        }
+
+        .btn-gold {
+            background: linear-gradient(to bottom, var(--bronze-gold-light), var(--bronze-gold));
+            color: var(--ink-black);
+            border-color: #8f6d13;
+        }
+
+        .btn-gold:hover {
+            filter: brightness(1.06);
+            box-shadow: 0 4px 10px rgba(197, 155, 39, 0.4);
+        }
+
+        .btn-outline-light {
+            background: rgba(255, 255, 255, 0.12);
+            color: #fff8eb;
+            border-color: var(--bronze-gold-light);
+        }
+
+        .btn-outline-light:hover {
+            background: rgba(255, 255, 255, 0.22);
+        }
+
+        .btn-primary {
+            background: var(--lacquer-red);
+            color: #fff8eb;
+            border-color: var(--bronze-gold);
+        }
+
+        .btn-primary:hover {
+            background: var(--lacquer-red-dark);
+        }
+
+        .btn-secondary {
+            background: #fffcf5;
+            color: var(--ink-black);
+            border-color: #c4b69c;
+        }
+
+        .btn-secondary:hover {
+            background: var(--bg-parchment-dark);
+        }
+
+        /* 錯題徽章計數 */
+        .badge-count {
+            background: #d9381e;
+            color: white;
+            font-size: 0.75rem;
+            padding: 1px 7px;
+            border-radius: 12px;
+            font-weight: bold;
+        }
+
+        /* ==========================================================================
+           3. 關卡選擇與數據儀表板
+           ========================================================================== */
+        .control-panel {
+            background: #fffdf8;
+            border: 1.5px solid #d5c7a9;
+            border-radius: var(--radius-md);
+            padding: 14px 18px;
+            box-shadow: var(--shadow-soft);
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 14px;
+        }
+
+        .level-selector {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 8px;
+        }
+
+        .level-label {
+            font-weight: bold;
+            color: var(--lacquer-red);
+            font-size: 0.95rem;
+            margin-right: 4px;
+        }
+
+        .level-btn {
+            font-family: "Microsoft JhengHei", sans-serif;
+            font-size: 0.88rem;
+            padding: 7px 13px;
+            border-radius: 8px;
+            border: 1.5px solid #cbbba0;
+            background: var(--bg-parchment);
+            color: var(--ink-black);
+            cursor: pointer;
+            transition: all 0.2s;
+            font-weight: 600;
+        }
+
+        .level-btn:hover {
+            border-color: var(--lacquer-red);
+        }
+
+        .level-btn.active {
+            background: var(--lacquer-red);
+            color: #fff8eb;
+            border-color: var(--lacquer-red-dark);
+            box-shadow: 0 2px 6px rgba(139, 30, 30, 0.25);
+        }
+
+        .stats-bar {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            gap: 12px;
+            font-family: "Microsoft JhengHei", sans-serif;
+        }
+
+        .stat-box {
+            background: var(--bg-parchment);
+            border: 1px solid #d5c7a9;
+            padding: 6px 12px;
+            border-radius: 8px;
+            display: flex;
+            align-items: center;
+            gap: 6px;
+            font-size: 0.9rem;
+        }
+
+        .stat-box span.val {
+            font-weight: 700;
+            color: var(--lacquer-red);
+            font-size: 1.05rem;
+            min-width: 28px;
+            text-align: center;
+        }
+
+        .combo-badge {
+            background: linear-gradient(135deg, #d97706, #b45309);
+            color: white;
+            padding: 5px 11px;
+            border-radius: 20px;
+            font-size: 0.85rem;
+            font-weight: bold;
+            opacity: 0.35;
+            transition: all 0.25s ease;
+        }
+
+        .combo-badge.active {
+            opacity: 1;
+            transform: scale(1.05);
+            box-shadow: 0 2px 8px rgba(217, 119, 6, 0.4);
+        }
+
+        /* 輔助工具列（提示模式與進度） */
+        .sub-toolbar {
+            display: flex;
+            flex-wrap: wrap;
+            justify-content: space-between;
+            align-items: center;
+            gap: 10px;
+            padding: 0 4px;
+            font-family: "Microsoft JhengHei", sans-serif;
+            font-size: 0.88rem;
+            color: var(--ink-gray);
+        }
+
+        .toggle-switch {
+            display: inline-flex;
+            align-items: center;
+            gap: 8px;
+            cursor: pointer;
+            background: #fffdf8;
+            padding: 5px 12px;
+            border-radius: 20px;
+            border: 1px solid #d5c7a9;
+            user-select: none;
+        }
+
+        .toggle-switch input {
+            accent-color: var(--lacquer-red);
+            width: 16px;
+            height: 16px;
+            cursor: pointer;
+        }
+
+        /* ==========================================================================
+           4. 即時歷史知識點解析欄
+           ========================================================================== */
+        .knowledge-banner {
+            background: linear-gradient(to right, #fdfbf4, #f7f0dc);
+            border-left: 5px solid var(--bronze-gold);
+            border-top: 1px solid #dfd3b8;
+            border-right: 1px solid #dfd3b8;
+            border-bottom: 1px solid #dfd3b8;
+            border-radius: 10px;
+            padding: 12px 18px;
+            min-height: 62px;
+            display: flex;
+            align-items: center;
+            gap: 12px;
+            box-shadow: 0 2px 8px rgba(0, 0, 0, 0.05);
+            transition: all 0.3s ease;
+        }
+
+        .knowledge-banner.highlight {
+            border-left-color: var(--jade-green);
+            background: linear-gradient(to right, #f0f9f4, #e6f4ec);
+            animation: pulseBanner 0.5s ease;
+        }
+
+        .knowledge-banner.error-hint {
+            border-left-color: #c92a2a;
+            background: linear-gradient(to right, #fff5f5, #ffe3e3);
+        }
+
+        @keyframes pulseBanner {
+            0% { transform: scale(0.99); }
+            50% { transform: scale(1.01); }
+            100% { transform: scale(1); }
+        }
+
+        .kb-icon {
+            font-size: 1.5rem;
+            flex-shrink: 0;
+        }
+
+        .kb-content {
+            font-family: "Microsoft JhengHei", sans-serif;
+            font-size: 0.95rem;
+            color: var(--ink-black);
+        }
+
+        .kb-title {
+            font-weight: 700;
+            color: var(--lacquer-red);
+            margin-right: 6px;
+        }
+
+        /* ==========================================================================
+           5. 4x4 消消樂卡片網格佈局
+           ========================================================================== */
+        .game-board {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 12px;
+            width: 100%;
+            margin: 4px 0;
+        }
+
+        @media (max-width: 768px) {
+            .game-board {
+                grid-template-columns: repeat(4, 1fr);
+                gap: 8px;
+            }
+        }
+
+        @media (max-width: 520px) {
+            .game-board {
+                grid-template-columns: repeat(2, 1fr);
+                gap: 10px;
+            }
+        }
+
+        .card {
+            background: var(--card-person-bg);
+            border: 2px solid #cbbba0;
+            border-radius: var(--radius-md);
+            min-height: 118px;
+            padding: 12px 10px;
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            text-align: center;
+            cursor: pointer;
+            position: relative;
+            box-shadow: var(--shadow-soft);
+            transition: transform 0.2s ease, box-shadow 0.2s ease, border-color 0.2s ease, background-color 0.25s ease, opacity 0.4s ease;
+            user-select: none;
+        }
+
+        @media (max-width: 768px) {
+            .card {
+                min-height: 105px;
+                padding: 8px 6px;
+            }
+        }
+
+        /* 提示模式開啟時的微標記與邊框區分 */
+        .hint-enabled .card[data-type="person"] {
+            border-color: rgba(45, 106, 79, 0.55);
+            background: #f9fdfb;
+        }
+
+        .hint-enabled .card[data-type="event"] {
+            border-color: rgba(29, 78, 137, 0.5);
+            background: #f7fafd;
+        }
+
+        .card-tag {
+            position: absolute;
+            top: 6px;
+            left: 8px;
+            font-family: "Microsoft JhengHei", sans-serif;
+            font-size: 0.7rem;
+            font-weight: 700;
+            padding: 1px 7px;
+            border-radius: 6px;
+            transition: opacity 0.2s;
+        }
+
+        .hint-disabled .card-tag {
+            opacity: 0;
+        }
+
+        .card[data-type="person"] .card-tag {
+            background: rgba(45, 106, 79, 0.14);
+            color: var(--jade-green);
+        }
+
+        .card[data-type="event"] .card-tag {
+            background: rgba(29, 78, 137, 0.14);
+            color: var(--cobalt-blue);
+        }
+
+        .card-era {
+            position: absolute;
+            top: 6px;
+            right: 8px;
+            font-family: "Microsoft JhengHei", sans-serif;
+            font-size: 0.68rem;
+            color: #8c7f6a;
+        }
+
+        .card-text {
+            font-weight: 700;
+            color: var(--ink-black);
+            margin-top: 8px;
+            word-break: keep-all;
+            overflow-wrap: break-word;
+        }
+
+        .card[data-type="person"] .card-text {
+            font-size: clamp(1.05rem, 2.2vw, 1.32rem);
+            letter-spacing: 1px;
+            color: #2b1d12;
+        }
+
+        .card[data-type="event"] .card-text {
+            font-family: "Microsoft JhengHei", "PingFang TC", sans-serif;
+            font-size: clamp(0.84rem, 1.6vw, 0.98rem);
+            font-weight: 600;
+            line-height: 1.42;
+            color: #1f2937;
+        }
+
+        /* 卡片互動狀態 */
+        .card:hover:not(.matched):not(.selected) {
+            transform: translateY(-3px);
+            box-shadow: var(--shadow-hover);
+            border-color: var(--bronze-gold);
+        }
+
+        .card.selected {
+            border-color: var(--lacquer-red) !important;
+            background: #fff6e5 !important;
+            box-shadow: 0 0 0 3px rgba(139, 30, 30, 0.25), var(--shadow-hover);
+            transform: translateY(-4px) scale(1.02);
+        }
+
+        /* 配對成功鎖定亮起並柔和淡化 */
+        .card.matched {
+            border-color: var(--jade-green) !important;
+            background: #e6f4ec !important;
+            cursor: default;
+            animation: matchSuccess 0.55s ease forwards;
+        }
+
+        .card.matched::after {
+            content: "✓ 已配對";
+            position: absolute;
+            bottom: 5px;
+            right: 8px;
+            font-family: "Microsoft JhengHei", sans-serif;
+            font-size: 0.7rem;
+            font-weight: bold;
+            color: var(--jade-green);
+        }
+
+        @keyframes matchSuccess {
+            0% { transform: scale(1); }
+            35% { transform: scale(1.07); box-shadow: 0 0 18px rgba(45, 106, 79, 0.55); }
+            100% { transform: scale(0.98); opacity: 0.62; }
+        }
+
+        /* 配對失敗晃動提示 */
+        .card.wrong {
+            border-color: #d9381e !important;
+            background: #ffe8e8 !important;
+            animation: shakeCard 0.45s ease;
+        }
+
+        @keyframes shakeCard {
+            0%, 100% { transform: translateX(0); }
+            20% { transform: translateX(-7px) rotate(-1.5deg); }
+            40% { transform: translateX(7px) rotate(1.5deg); }
+            60% { transform: translateX(-5px); }
+            80% { transform: translateX(5px); }
+        }
+
+        /* ==========================================================================
+           6. 彈窗系統 (通關結算、歷史小百科、錯題筆記)
+           ========================================================================== */
+        .modal-backdrop {
+            position: fixed;
+            inset: 0;
+            background: rgba(25, 20, 18, 0.68);
+            backdrop-filter: blur(3px);
+            display: none;
+            justify-content: center;
+            align-items: center;
+            padding: 16px;
+            z-index: 1000;
+            animation: fadeIn 0.25s ease;
+        }
+
+        .modal-backdrop.open {
+            display: flex;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .modal-box {
+            background: #fffdf7;
+            border: 2px solid var(--bronze-gold);
+            border-radius: var(--radius-lg);
+            width: 100%;
+            max-width: 760px;
+            max-height: 88vh;
+            display: flex;
+            flex-direction: column;
+            box-shadow: 0 14px 36px rgba(0, 0, 0, 0.35);
+            overflow: hidden;
+        }
+
+        .modal-header {
+            background: linear-gradient(135deg, var(--lacquer-red), var(--lacquer-red-dark));
+            color: #fff8eb;
+            padding: 16px 22px;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            border-bottom: 2px solid var(--bronze-gold);
+        }
+
+        .modal-header h2 {
+            font-size: 1.25rem;
+            color: var(--bronze-gold-light);
+            letter-spacing: 1px;
+        }
+
+        .modal-close {
+            background: transparent;
+            border: none;
+            color: #fff8eb;
+            font-size: 1.6rem;
+            cursor: pointer;
+            line-height: 1;
+            padding: 2px 6px;
+        }
+
+        .modal-body {
+            padding: 20px 22px;
+            overflow-y: auto;
+            font-family: "Microsoft JhengHei", sans-serif;
+            display: flex;
+            flex-direction: column;
+            gap: 16px;
+        }
+
+        .modal-footer {
+            padding: 14px 22px;
+            background: var(--bg-parchment);
+            border-top: 1px solid #d5c7a9;
+            display: flex;
+            justify-content: flex-end;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+
+        /* 結算星級與數據摘要 */
+        .summary-hero {
+            text-align: center;
+            background: var(--bg-parchment);
+            border: 1.5px solid #d5c7a9;
+            border-radius: 12px;
+            padding: 16px;
+        }
+
+        .stars-display {
+            font-size: 2.2rem;
+            letter-spacing: 6px;
+            margin-bottom: 6px;
+        }
+
+        .summary-metrics {
+            display: grid;
+            grid-template-columns: repeat(4, 1fr);
+            gap: 10px;
+            margin-top: 12px;
+        }
+
+        @media (max-width: 540px) {
+            .summary-metrics {
+                grid-template-columns: repeat(2, 1fr);
+            }
+        }
+
+        .metric-card {
+            background: #fffdf8;
+            padding: 8px;
+            border-radius: 8px;
+            border: 1px solid #dfd3b8;
+        }
+
+        .metric-card .m-label {
+            font-size: 0.78rem;
+            color: var(--ink-gray);
+        }
+
+        .metric-card .m-val {
+            font-size: 1.15rem;
+            font-weight: 700;
+            color: var(--lacquer-red);
+        }
+
+        /* 知識點列表與表格 */
+        .filter-tabs {
+            display: flex;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+
+        .tab-btn {
+            padding: 6px 12px;
+            border-radius: 20px;
+            border: 1px solid #cbbba0;
+            background: var(--bg-parchment);
+            font-size: 0.85rem;
+            cursor: pointer;
+            font-weight: 600;
+        }
+
+        .tab-btn.active {
+            background: var(--lacquer-red);
+            color: white;
+            border-color: var(--lacquer-red);
+        }
+
+        .knowledge-list {
+            display: flex;
+            flex-direction: column;
+            gap: 10px;
+        }
+
+        .knowledge-item {
+            background: #fffcf5;
+            border: 1px solid #dfd3b8;
+            border-left: 4px solid var(--lacquer-red);
+            border-radius: 8px;
+            padding: 12px 14px;
+        }
+
+        .knowledge-item-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            margin-bottom: 4px;
+        }
+
+        .ki-person {
+            font-weight: 700;
+            font-size: 1.05rem;
+            color: var(--lacquer-red);
+        }
+
+        .ki-era {
+            font-size: 0.75rem;
+            background: var(--bg-parchment-dark);
+            color: var(--ink-gray);
+            padding: 2px 8px;
+            border-radius: 10px;
+        }
+
+        .ki-event {
+            font-weight: 700;
+            color: var(--cobalt-blue);
+            font-size: 0.94rem;
+            margin-bottom: 4px;
+        }
+
+        .ki-detail {
+            font-size: 0.86rem;
+            color: #4a4441;
+        }
+
+        .empty-state {
+            text-align: center;
+            padding: 28px 16px;
+            color: var(--ink-gray);
+            background: var(--bg-parchment);
+            border-radius: 10px;
+        }
+
+        footer {
+            margin-top: auto;
+            padding-top: 14px;
+            text-align: center;
+            font-family: "Microsoft JhengHei", sans-serif;
+            font-size: 0.82rem;
+            color: var(--ink-gray);
+        }
+    </style>
+</head>
+<body>
+
+<div class="app-container">
+    <!-- 頂部標題列 -->
+    <header>
+        <div class="title-group">
+            <h1>
+                <span>🏯 秦漢風雲：歷史人物與事件配對消消樂</span>
+                <span class="title-badge">初一中國歷史複習</span>
+            </h1>
+            <p>範圍：秦的統一至西漢盛世 ｜ 點選對應的「歷史人物」與「核心事件／成就」進行配對消除</p>
+        </div>
+        <div class="header-actions">
+            <button class="btn btn-gold" id="btnEncyclopedia" title="查閱全部18組秦漢考點">
+                📜 歷史小百科
+            </button>
+            <button class="btn btn-outline-light" id="btnMistakes" title="查看配對錯誤的加強複習題">
+                📝 錯題筆記 <span class="badge-count" id="mistakeCount">0</span>
+            </button>
+        </div>
+    </header>
+
+    <!-- 關卡選擇與即時數據板 -->
+    <section class="control-panel">
+        <div class="level-selector" id="levelSelector">
+            <span class="level-label">選擇時期：</span>
+            <button class="level-btn active" data-level="all">全範圍挑戰 (18組隨機)</button>
+            <button class="level-btn" data-level="qin">初階：秦朝統一與暴政</button>
+            <button class="level-btn" data-level="early_han">進階：楚漢相爭與西漢初興</button>
+            <button class="level-btn" data-level="wu_han">高階：漢武帝盛世與絲路</button>
+        </div>
+
+        <div class="stats-bar">
+            <div class="stat-box" title="本局經過時間">
+                ⏱️ 時間 <span class="val" id="timerDisplay">00:00</span>
+            </div>
+            <div class="stat-box" title="嘗試配對次數">
+                👣 步數 <span class="val" id="movesDisplay">0</span>
+            </div>
+            <div class="stat-box" title="目前得分">
+                🏆 得分 <span class="val" id="scoreDisplay">0</span>
+            </div>
+            <div class="combo-badge" id="comboBadge">🔥 連擊 x0</div>
+            <button class="btn btn-primary" id="btnRestart">🔄 重新發牌</button>
+        </div>
+    </section>
+
+    <!-- 輔助提示與進度列 -->
+    <div class="sub-toolbar">
+        <label class="toggle-switch" title="開啟後會在卡片左上角標示「人物」或「事件」以輔助初學者">
+            <input type="checkbox" id="hintToggle" checked>
+            <span>顯示「人物／事件」分類提示標籤</span>
+        </label>
+        <div>
+            本局進度：<strong id="progressText" style="color: var(--lacquer-red);">0 / 8</strong> 組已配對
+        </div>
+    </div>
+
+    <!-- 即時歷史知識解析橫幅 -->
+    <div class="knowledge-banner" id="knowledgeBanner">
+        <div class="kb-icon" id="kbIcon">💡</div>
+        <div class="kb-content" id="kbContent">
+            <span class="kb-title">學習提示：</span>請點擊一張【歷史人物】卡片，再點擊與其對應的【歷史事件／成就】卡片。每次成功配對都會顯示重點考點解析！
+        </div>
+    </div>
+
+    <!-- 4x4 遊戲主網格 -->
+    <main class="game-board hint-enabled" id="gameBoard" aria-label="歷史配對卡片區">
+        <!-- 卡片將由 JavaScript 動態生成 -->
+    </main>
+
+    <footer>
+        初一中國歷史互動複習工具（秦的統一至西漢）｜ 支援電腦滑鼠與手機／平板觸控操作
+    </footer>
+</div>
+
+<!-- ==========================================================================
+     彈窗 1：通關結算與本局知識總表
+     ========================================================================== -->
+<div class="modal-backdrop" id="victoryModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h2>🎉 恭喜通關！本局歷史考點複習總表</h2>
+            <button class="modal-close" data-close="victoryModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="summary-hero">
+                <div class="stars-display" id="victoryStars">⭐⭐⭐</div>
+                <div id="victoryComment" style="font-weight: bold; color: var(--lacquer-red); font-size: 1.05rem;">
+                    博古通今！你已熟練掌握本局所有秦漢核心考點！
+                </div>
+                <div class="summary-metrics">
+                    <div class="metric-card">
+                        <div class="m-label">通關耗時</div>
+                        <div class="m-val" id="sumTime">00:00</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="m-label">配對準確率</div>
+                        <div class="m-val" id="sumAccuracy">100%</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="m-label">總得分</div>
+                        <div class="m-val" id="sumScore">0</div>
+                    </div>
+                    <div class="metric-card">
+                        <div class="m-label">最高連擊</div>
+                        <div class="m-val" id="sumMaxCombo">0</div>
+                    </div>
+                </div>
+            </div>
+
+            <div>
+                <h3 style="font-size: 1rem; color: var(--ink-black); margin-bottom: 8px;">
+                    📖 本局 8 組配對知識點回顧（建議截圖保存複習）：
+                </h3>
+                <div class="knowledge-list" id="victoryKnowledgeList"></div>
+            </div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" data-close="victoryModal">關閉視窗</button>
+            <button class="btn btn-primary" id="btnNextRound">🔄 再挑戰一局</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==========================================================================
+     彈窗 2：歷史小百科 (全部 18 組秦漢考點)
+     ========================================================================== -->
+<div class="modal-backdrop" id="encyclopediaModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h2>📜 秦漢歷史小百科（全部 18 組核心考點）</h2>
+            <button class="modal-close" data-close="encyclopediaModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <div class="filter-tabs" id="encyFilterTabs">
+                <button class="tab-btn active" data-filter="all">全部 (18組)</button>
+                <button class="tab-btn" data-filter="qin">秦朝統一與暴政 (6組)</button>
+                <button class="tab-btn" data-filter="early_han">楚漢相爭與西漢初興 (5組)</button>
+                <button class="tab-btn" data-filter="wu_han">漢武帝盛世與絲路 (7組)</button>
+            </div>
+            <div class="knowledge-list" id="encyclopediaList"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-primary" data-close="encyclopediaModal">溫習完畢，開始挑戰</button>
+        </div>
+    </div>
+</div>
+
+<!-- ==========================================================================
+     彈窗 3：錯題筆記 / 需加強複習清單
+     ========================================================================== -->
+<div class="modal-backdrop" id="mistakesModal">
+    <div class="modal-box">
+        <div class="modal-header">
+            <h2>📝 錯題筆記：需加強複習的歷史考點</h2>
+            <button class="modal-close" data-close="mistakesModal">&times;</button>
+        </div>
+        <div class="modal-body">
+            <p style="font-size: 0.9rem; color: var(--ink-gray);">
+                系統會自動記錄你在遊戲中配對失誤的歷史人物或事件，幫助你針對弱點重點記憶：
+            </p>
+            <div class="knowledge-list" id="mistakesList"></div>
+        </div>
+        <div class="modal-footer">
+            <button class="btn btn-secondary" id="btnClearMistakes">🗑️ 清空錯題紀錄</button>
+            <button class="btn btn-primary" data-close="mistakesModal">繼續練習</button>
+        </div>
+    </div>
+</div>
+
+<script>
+/**
+ * ============================================================================
+ * 1. 核心題庫資料（嚴格限定「秦的統一至西漢」範圍，共 18 組精準考點）
+ * ============================================================================
+ */
+const HISTORY_DATA = [
+    // --- 時期一：秦朝統一與暴政 (qin, 6組) ---
+    {
+        id: 1,
+        category: "qin",
+        era: "秦朝",
+        person: "秦始皇（嬴政）",
+        event: "滅六國完成統一，創立皇帝制度與郡縣制",
+        detail: "公元前221年，嬴政滅六國建立秦朝，自稱「始皇帝」，在中央設三公九卿，地方推行郡縣制，奠定中國兩千多年中央集權政治制度的基礎。"
+    },
+    {
+        id: 2,
+        category: "qin",
+        era: "秦朝",
+        person: "李斯",
+        event: "輔佐秦始皇統一文字（小篆）、度量衡與貨幣",
+        detail: "秦朝丞相李斯協助制定「書同文」（以小篆為標準字體）、「車同軌」及統一貨幣（圓形方孔半兩錢）與度量衡，促進全國政令推行與經濟交流。"
+    },
+    {
+        id: 3,
+        category: "qin",
+        era: "秦朝",
+        person: "蒙恬",
+        event: "北擊匈奴，修築西起臨洮、東到遼東的萬里長城",
+        detail: "秦始皇派大將蒙恬率三十萬大軍北擊匈奴，收復河套地區，並連接戰國時期秦、趙、燕三國北邊長城，修築成西起臨洮、東到遼東的萬里長城。"
+    },
+    {
+        id: 4,
+        category: "qin",
+        era: "秦末",
+        person: "趙高",
+        event: "「指鹿為馬」專權亂政，加速秦朝滅亡",
+        detail: "秦二世時，宦官趙高把持朝政，在朝堂上故意「指鹿為馬」以測試群臣忠誠，排斥異己，導致秦朝政治腐敗透頂，加速了秦朝的崩潰。"
+    },
+    {
+        id: 5,
+        category: "qin",
+        era: "秦末",
+        person: "陳勝、吳廣",
+        event: "發動大澤鄉起義（中國歷史上第一次農民大起義）",
+        detail: "公元前209年，陳勝、吳廣因遇大雨誤期，按秦律當斬，遂於大澤鄉揭竿起義，提出「王侯將相寧有種乎」，沉重打擊了秦朝的殘暴統治。"
+    },
+    {
+        id: 6,
+        category: "qin",
+        era: "秦末",
+        person: "項羽",
+        event: "巨鹿之戰「破釜沉舟」，殲滅秦軍主力",
+        detail: "公元前207年，項羽在巨鹿之戰中下令砸破煮飯的鍋、鑿沉渡河的船，以必死決心大敗秦軍主力，為推翻秦朝起到決定性作用。"
+    },
+
+    // --- 時期二：楚漢相爭與西漢初興 (early_han, 5組) ---
+    {
+        id: 7,
+        category: "early_han",
+        era: "西漢初年",
+        person: "劉邦（漢高祖）",
+        event: "建立西漢，實行「休養生息」政策恢復經濟",
+        detail: "公元前202年，劉邦擊敗項羽建立西漢，定都長安。針對秦末戰亂後的殘破局面，採取「休養生息」政策，減輕農民賦稅與徭役。"
+    },
+    {
+        id: 8,
+        category: "early_han",
+        era: "楚漢之爭",
+        person: "蕭何",
+        event: "制定漢律、鎮守關中供應糧草，居「漢初三傑」之首",
+        detail: "蕭何在楚漢相爭時鎮守關中，源源不斷為前線劉邦運送糧草與兵員，並參考秦律制定《九章律》，被劉邦評為開國第一功臣。"
+    },
+    {
+        id: 9,
+        category: "early_han",
+        era: "楚漢之爭",
+        person: "韓信",
+        event: "垓下之戰「十面埋伏」，助劉邦最終擊敗項羽",
+        detail: "軍事奇才韓信被拜為大將軍，明修棧道、暗度陳倉，並於公元前202年在垓下之戰設下十面埋伏與四面楚歌，迫使項羽烏江自刎。"
+    },
+    {
+        id: 10,
+        category: "early_han",
+        era: "西漢初期",
+        person: "漢文帝、漢景帝",
+        event: "輕徭薄賦、以德化民，開創「文景之治」",
+        detail: "文帝與景帝繼續推行休養生息，將田租降至「三十稅一」，廢除嚴酷肉刑，提倡節儉，使西漢出現政治清明、經濟發展、國庫充盈的「文景之治」。"
+    },
+    {
+        id: 11,
+        category: "wu_han",
+        era: "西漢盛世",
+        person: "漢武帝（劉徹）",
+        event: "頒布「推恩令」，削弱諸侯王勢力，加強中央集權",
+        detail: "漢武帝在政治、思想、經濟與軍事上全面強化大一統，通過「推恩令」解決王國問題，使西漢進入鼎盛時期。"
+    },
+
+    // --- 時期三：漢武帝盛世與絲綢之路 (wu_han, 7組) ---
+    {
+        id: 12,
+        category: "wu_han",
+        era: "漢武帝時期",
+        person: "主父偃",
+        event: "向漢武帝建議實施「推恩令」，巧妙化解王國威脅",
+        detail: "大臣主父偃上書建議允許諸侯王將封地分給子弟為列侯，使諸侯國越分越小、無力對抗中央，不費一兵一卒便消除了「七國之亂」後的隱患。"
+    },
+    {
+        id: 13,
+        category: "wu_han",
+        era: "漢武帝時期",
+        person: "董仲舒",
+        event: "建議「罷黜百家，尊崇儒術」，確立儒學正統地位",
+        detail: "儒學家董仲舒提出把儒家學說立為正統思想，並在長安興辦太學培養儒學人才，使儒學從此成為中國古代封建社會的正統思想。"
+    },
+    {
+        id: 14,
+        category: "wu_han",
+        era: "漢武帝時期",
+        person: "桑弘羊",
+        event: "推行鹽鐵官營、統一鑄造五銖錢，加強國家財政",
+        detail: "理財大臣桑弘羊協助漢武帝將鑄幣權收歸中央（統一鑄造五銖錢），實行鹽鐵官營與均輸平準，大大增加了朝廷財政收入以支持北擊匈奴。"
+    },
+    {
+        id: 15,
+        category: "wu_han",
+        era: "漢武帝時期",
+        person: "衛青、霍去病",
+        event: "漠北戰役大破匈奴，使匈奴無力再與西漢對抗",
+        detail: "公元前119年，名將衛青、霍去病率精騎深入漠北決戰匈奴主力，霍去病更「封狼居胥」，從此匈奴遠遁漠北，解除了西漢北邊威脅。"
+    },
+    {
+        id: 16,
+        category: "wu_han",
+        era: "漢武帝時期",
+        person: "張騫",
+        event: "兩次出使西域，開闢連接東西方的陸上「絲綢之路」",
+        detail: "公元前138年及前119年，張騫兩次出使西域，加強了漢朝與西域各國的聯繫，促進了中西物產與文化交流，為絲綢之路的開闢奠定基礎。"
+    },
+    {
+        id: 17,
+        category: "wu_han",
+        era: "西漢後期",
+        person: "王昭君",
+        event: "「昭君出塞」和親匈奴，促進漢匈半世紀和平交流",
+        detail: "漢元帝時期，宮女王昭君自願出塞嫁給匈奴呼韓邪單于，帶來了漢匈邊境長達數十年的和平安定與經濟文化交融。"
+    },
+    {
+        id: 18,
+        category: "wu_han",
+        era: "漢武帝時期",
+        person: "司馬遷",
+        event: "撰寫中國第一部紀傳體通史《史記》",
+        detail: "史學家司馬遷忍辱負重著成《史記》，記述了從傳說中的黃帝到漢武帝時期約三千年的歷史，被魯迅譽為「史家之絕唱，無韻之《離騷》」。"
+    }
+];
+
+/**
+ * ============================================================================
+ * 2. 遊戲狀態管理
+ * ============================================================================
+ */
+const gameState = {
+    currentLevel: "all",       // all | qin | early_han | wu_han
+    roundPairs: [],            // 本局抽取的 8 組題目
+    selectedCard: null,        // 當前選中的第一張卡片 DOM 與資料
+    isLocked: false,           // 動畫期間鎖定點擊
+    matchedCount: 0,           // 已配對組數 (目標 8 組)
+    moves: 0,                  // 嘗試配對次數
+    score: 0,                  // 得分
+    combo: 0,                  // 當前連擊數
+    maxCombo: 0,               // 本局最高連擊數
+    seconds: 0,                // 經過秒數
+    timerInterval: null,       // 計時器 ID
+    gameStarted: false,        // 是否已開始計時
+    mistakeIds: new Set()      // 錯題 ID 集合
+};
+
+// DOM 元素快取
+const els = {
+    gameBoard: document.getElementById("gameBoard"),
+    timerDisplay: document.getElementById("timerDisplay"),
+    movesDisplay: document.getElementById("movesDisplay"),
+    scoreDisplay: document.getElementById("scoreDisplay"),
+    comboBadge: document.getElementById("comboBadge"),
+    progressText: document.getElementById("progressText"),
+    knowledgeBanner: document.getElementById("knowledgeBanner"),
+    kbIcon: document.getElementById("kbIcon"),
+    kbContent: document.getElementById("kbContent"),
+    mistakeCount: document.getElementById("mistakeCount"),
+    hintToggle: document.getElementById("hintToggle")
+};
+
+/**
+ * ============================================================================
+ * 3. 核心工具函式：洗牌、題庫抽取與計時
+ * ============================================================================
+ */
+function shuffleArray(array) {
+    const arr = [...array];
+    for (let i = arr.length - 1; i > 0; i--) {
+        const j = Math.floor(Math.random() * (i + 1));
+        [arr[i], arr[j]] = [arr[j], arr[i]];
+    }
+    return arr;
+}
+
+function formatTime(sec) {
+    const m = String(Math.floor(sec / 60)).padStart(2, "0");
+    const s = String(sec % 60).padStart(2, "0");
+    return `${m}:${s}`;
+}
+
+function startTimer() {
+    if (gameState.gameStarted) return;
+    gameState.gameStarted = true;
+    gameState.timerInterval = setInterval(() => {
+        gameState.seconds++;
+        els.timerDisplay.textContent = formatTime(gameState.seconds);
+    }, 1000);
+}
+
+function stopTimer() {
+    if (gameState.timerInterval) {
+        clearInterval(gameState.timerInterval);
+        gameState.timerInterval = null;
+    }
+    gameState.gameStarted = false;
+}
+
+/**
+ * 根據所選關卡抽取 8 組題目（若該時期題目不足 8 組，則補足其他關聯考點以湊滿 4x4=16 張卡）
+ */
+function pickRoundPairs(level) {
+    if (level === "all") {
+        return shuffleArray(HISTORY_DATA).slice(0, 8);
+    }
+    const primary = HISTORY_DATA.filter(item => item.category === level);
+    const others = HISTORY_DATA.filter(item => item.category !== level);
+
+    if (primary.length >= 8) {
+        return shuffleArray(primary).slice(0, 8);
+    } else {
+        const needed = 8 - primary.length;
+        const supplemental = shuffleArray(others).slice(0, needed);
+        return shuffleArray([...primary, ...supplemental]);
+    }
+}
+
+/**
+ * ============================================================================
+ * 4. 遊戲初始化與渲染卡片
+ * ============================================================================
+ */
+function initGame() {
+    stopTimer();
+    gameState.selectedCard = null;
+    gameState.isLocked = false;
+    gameState.matchedCount = 0;
+    gameState.moves = 0;
+    gameState.score = 0;
+    gameState.combo = 0;
+    gameState.maxCombo = 0;
+    gameState.seconds = 0;
+
+    // 重置儀表板顯示
+    els.timerDisplay.textContent = "00:00";
+    els.movesDisplay.textContent = "0";
+    els.scoreDisplay.textContent = "0";
+    els.progressText.textContent = "0 / 8";
+    updateComboUI();
+
+    // 恢復預設知識橫幅
+    setBannerState("default", "💡", `<span class="kb-title">學習提示：</span>請點擊一張【歷史人物】卡片，再點擊與其對應的【歷史事件／成就】卡片。配對成功將顯示考點詳解！`);
+
+    // 抽取 8 組並拆分為 16 張卡片（8張人物 + 8張事件）
+    gameState.roundPairs = pickRoundPairs(gameState.currentLevel);
+    const cardsDeck = [];
+
+    gameState.roundPairs.forEach(item => {
+        cardsDeck.push({
+            pairId: item.id,
+            type: "person",
+            era: item.era,
+            text: item.person
+        });
+        cardsDeck.push({
+            pairId: item.id,
+            type: "event",
+            era: item.era,
+            text: item.event
+        });
+    });
+
+    const shuffledCards = shuffleArray(cardsDeck);
+    renderBoard(shuffledCards);
+}
+
+function renderBoard(cards) {
+    els.gameBoard.innerHTML = "";
+    cards.forEach((cardData, index) => {
+        const cardEl = document.createElement("div");
+        cardEl.className = "card";
+        cardEl.dataset.pairId = cardData.pairId;
+        cardEl.dataset.type = cardData.type;
+        cardEl.dataset.index = index;
+        cardEl.setAttribute("role", "button");
+        cardEl.setAttribute("tabindex", "0");
+
+        const tagLabel = cardData.type === "person" ? "人物" : "事件";
+        cardEl.innerHTML = `
+            <span class="card-tag">${tagLabel}</span>
+            <span class="card-era">${cardData.era}</span>
+            <div class="card-text">${cardData.text}</div>
+        `;
+
+        cardEl.addEventListener("click", () => handleCardClick(cardEl, cardData));
+        els.gameBoard.appendChild(cardEl);
+    });
+}
+
+/**
+ * ============================================================================
+ * 5. 卡片點擊與消消樂配對邏輯
+ * ============================================================================
+ */
+function handleCardClick(cardEl, cardData) {
+    // 忽略鎖定中、已配對或重複點擊同一張卡片
+    if (gameState.isLocked || cardEl.classList.contains("matched")) return;
+    if (gameState.selectedCard && gameState.selectedCard.el === cardEl) {
+        // 允許再次點擊取消選取
+        cardEl.classList.remove("selected");
+        gameState.selectedCard = null;
+        return;
+    }
+
+    // 首次點擊啟動計時器
+    startTimer();
+
+    // 若尚未選中第一張卡片
+    if (!gameState.selectedCard) {
+        cardEl.classList.add("selected");
+        gameState.selectedCard = { el: cardEl, data: cardData };
+        return;
+    }
+
+    // 已有一張選中卡片，現在點擊第二張卡片
+    const first = gameState.selectedCard;
+    const second = { el: cardEl, data: cardData };
+
+    // 防止兩張都是「人物」或兩張都是「事件」時誤判，仍計入一次嘗試或給予友善提示
+    second.el.classList.add("selected");
+    gameState.moves++;
+    els.movesDisplay.textContent = gameState.moves;
+    gameState.isLocked = true;
+
+    const isMatch = (first.data.pairId === second.data.pairId) && (first.data.type !== second.data.type);
+
+    if (isMatch) {
+        handleMatchSuccess(first, second);
+    } else {
+        handleMatchFailure(first, second);
+    }
+}
+
+function handleMatchSuccess(first, second) {
+    const matchedItem = HISTORY_DATA.find(item => item.id === first.data.pairId);
+
+    setTimeout(() => {
+        first.el.classList.remove("selected");
+        second.el.classList.remove("selected");
+        first.el.classList.add("matched");
+        second.el.classList.add("matched");
+
+        // 更新分數與連擊
+        gameState.matchedCount++;
+        gameState.combo++;
+        if (gameState.combo > gameState.maxCombo) {
+            gameState.maxCombo = gameState.combo;
+        }
+
+        const earnedPoints = 100 + (gameState.combo - 1) * 25;
+        gameState.score += earnedPoints;
+
+        els.scoreDisplay.textContent = gameState.score;
+        els.progressText.textContent = `${gameState.matchedCount} / 8`;
+        updateComboUI();
+
+        // 若之前曾錯記此題，配對成功後可保留在錯題本供複習，並在橫幅顯示知識解析
+        setBannerState(
+            "highlight",
+            "✨",
+            `<span class="kb-title">【${matchedItem.person}】配對成功 (+${earnedPoints}分)：</span>${matchedItem.detail}`
+        );
+
+        gameState.selectedCard = null;
+        gameState.isLocked = false;
+
+        // 檢查是否全部 8 組通關
+        if (gameState.matchedCount === 8) {
+            handleGameVictory();
+        }
+    }, 260);
+}
+
+function handleMatchFailure(first, second) {
+    // 記錄到錯題筆記（將涉及的兩個考點 ID 都加入加強清單）
+    gameState.mistakeIds.add(first.data.pairId);
+    gameState.mistakeIds.add(second.data.pairId);
+    updateMistakeBadge();
+
+    // 重置連擊
+    gameState.combo = 0;
+    updateComboUI();
+
+    first.el.classList.add("wrong");
+    second.el.classList.add("wrong");
+
+    // 給予教學引導提示
+    let hintMsg = "這兩張卡片並非同一組歷史人物與事件，已為你加入「錯題筆記」，再仔細想想喔！";
+    if (first.data.type === second.data.type) {
+        hintMsg = first.data.type === "person"
+            ? "你選了兩張【歷史人物】卡！請選擇一張【人物】配對一張【事件】。"
+            : "你選了兩張【歷史事件】卡！請選擇一張【人物】配對一張【事件】。";
+    }
+    setBannerState("error-hint", "⚠️", `<span class="kb-title">配對未成功：</span>${hintMsg}`);
+
+    setTimeout(() => {
+        first.el.classList.remove("selected", "wrong");
+        second.el.classList.remove("selected", "wrong");
+        gameState.selectedCard = null;
+        gameState.isLocked = false;
+    }, 750);
+}
+
+function updateComboUI() {
+    els.comboBadge.textContent = `🔥 連擊 x${gameState.combo}`;
+    if (gameState.combo >= 2) {
+        els.comboBadge.classList.add("active");
+    } else {
+        els.comboBadge.classList.remove("active");
+    }
+}
+
+function setBannerState(state, icon, htmlContent) {
+    els.knowledgeBanner.className = "knowledge-banner";
+    if (state === "highlight") els.knowledgeBanner.classList.add("highlight");
+    if (state === "error-hint") els.knowledgeBanner.classList.add("error-hint");
+    els.kbIcon.textContent = icon;
+    els.kbContent.innerHTML = htmlContent;
+}
+
+function updateMistakeBadge() {
+    els.mistakeCount.textContent = gameState.mistakeIds.size;
+}
+
+/**
+ * ============================================================================
+ * 6. 通關結算與彈窗內容渲染
+ * ============================================================================
+ */
+function handleGameVictory() {
+    stopTimer();
+
+    // 計算準確率與星級
+    const accuracy = Math.min(100, Math.round((8 / gameState.moves) * 100));
+    let stars = "⭐";
+    let comment = "順利完成挑戰！建議打開「歷史小百科」多溫習幾遍，下次一定更熟練！";
+
+    if (accuracy >= 80 && gameState.seconds <= 75) {
+        stars = "⭐⭐⭐";
+        comment = "太厲害了！史學小博士！你對秦漢歷史人物與事蹟瞭如指掌！";
+    } else if (accuracy >= 60) {
+        stars = "⭐⭐";
+        comment = "表現優異！大部分秦漢考點都已掌握，繼續保持！";
+    }
+
+    document.getElementById("victoryStars").textContent = stars;
+    document.getElementById("victoryComment").textContent = comment;
+    document.getElementById("sumTime").textContent = formatTime(gameState.seconds);
+    document.getElementById("sumAccuracy").textContent = `${accuracy}%`;
+    document.getElementById("sumScore").textContent = gameState.score;
+    document.getElementById("sumMaxCombo").textContent = `x${gameState.maxCombo}`;
+
+    // 渲染本局 8 組知識點總表
+    const listContainer = document.getElementById("victoryKnowledgeList");
+    listContainer.innerHTML = gameState.roundPairs.map(item => createKnowledgeItemHTML(item)).join("");
+
+    setTimeout(() => {
+        openModal("victoryModal");
+    }, 550);
+}
+
+function createKnowledgeItemHTML(item) {
+    return `
+        <div class="knowledge-item">
+            <div class="knowledge-item-header">
+                <span class="ki-person">👤 ${item.person}</span>
+                <span class="ki-era">${item.era}</span>
+            </div>
+            <div class="ki-event">📌 ${item.event}</div>
+            <div class="ki-detail">${item.detail}</div>
+        </div>
+    `;
+}
+
+function renderEncyclopedia(filter = "all") {
+    const listEl = document.getElementById("encyclopediaList");
+    const filtered = filter === "all"
+        ? HISTORY_DATA
+        : HISTORY_DATA.filter(item => item.category === filter);
+
+    listEl.innerHTML = filtered.map(item => createKnowledgeItemHTML(item)).join("");
+}
+
+function renderMistakesModal() {
+    const listEl = document.getElementById("mistakesList");
+    if (gameState.mistakeIds.size === 0) {
+        listEl.innerHTML = `
+            <div class="empty-state">
+                <div style="font-size: 2rem; margin-bottom: 6px;">🎉</div>
+                <strong>目前沒有錯題紀錄！</strong>
+                <p style="font-size: 0.88rem; margin-top: 4px;">你在配對過程中非常精準，繼續保持！</p>
+            </div>
+        `;
+        return;
+    }
+
+    const mistakeItems = HISTORY_DATA.filter(item => gameState.mistakeIds.has(item.id));
+    listEl.innerHTML = mistakeItems.map(item => createKnowledgeItemHTML(item)).join("");
+}
+
+function openModal(id) {
+    document.getElementById(id).classList.add("open");
+}
+
+function closeModal(id) {
+    document.getElementById(id).classList.remove("open");
+}
+
+/**
+ * ============================================================================
+ * 7. 事件監聽器綁定
+ * ============================================================================
+ */
+document.addEventListener("DOMContentLoaded", () => {
+    // 關卡切換按鈕
+    document.querySelectorAll(".level-btn").forEach(btn => {
+        btn.addEventListener("click", () => {
+            document.querySelectorAll(".level-btn").forEach(b => b.classList.remove("active"));
+            btn.classList.add("active");
+            gameState.currentLevel = btn.dataset.level;
+            initGame();
+        });
+    });
+
+    // 重新開始 & 再挑戰一局
+    document.getElementById("btnRestart").addEventListener("click", initGame);
+    document.getElementById("btnNextRound").addEventListener("click", () => {
+        closeModal("victoryModal");
+        initGame();
+    });
+
+    // 提示模式開關
+    els.hintToggle.addEventListener("change", (e) => {
+        if (e.target.checked) {
+            els.gameBoard.classList.remove("hint-disabled");
+            els.gameBoard.classList.add("hint-enabled");
+        } else {
+            els.gameBoard.classList.remove("hint-enabled");
+            els.gameBoard.classList.add("hint-disabled");
+        }
+    });
+
+    // 歷史小百科按鈕與篩選標籤
+    document.getElementById("btnEncyclopedia").addEventListener("click", () => {
+        renderEncyclopedia("all");
+        document.querySelectorAll("#encyFilterTabs .tab-btn").forEach(t => t.classList.remove("active"));
+        document.querySelector('#encyFilterTabs .tab-btn[data-filter="all"]').classList.add("active");
+        openModal("encyclopediaModal");
+    });
+
+    document.querySelectorAll("#encyFilterTabs .tab-btn").forEach(tab => {
+        tab.addEventListener("click", () => {
+            document.querySelectorAll("#encyFilterTabs .tab-btn").forEach(t => t.classList.remove("active"));
+            tab.classList.add("active");
+            renderEncyclopedia(tab.dataset.filter);
+        });
+    });
+
+    // 錯題筆記按鈕與清空功能
+    document.getElementById("btnMistakes").addEventListener("click", () => {
+        renderMistakesModal();
+        openModal("mistakesModal");
+    });
+
+    document.getElementById("btnClearMistakes").addEventListener("click", () => {
+        gameState.mistakeIds.clear();
+        updateMistakeBadge();
+        renderMistakesModal();
+    });
+
+    // 關閉彈窗通用綁定
+    document.querySelectorAll("[data-close]").forEach(btn => {
+        btn.addEventListener("click", () => {
+            closeModal(btn.dataset.close);
+        });
+    });
+
+    document.querySelectorAll(".modal-backdrop").forEach(backdrop => {
+        backdrop.addEventListener("click", (e) => {
+            if (e.target === backdrop) {
+                backdrop.classList.remove("open");
+            }
+        });
+    });
+
+    // 啟動首局遊戲
+    initGame();
+});
+</script>
+</body>
+</html>
